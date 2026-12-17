@@ -105,6 +105,12 @@ class SettingsTab:
             self.color_primaries,
             self.color_transfer,  
         ).build_command()
+        try:
+            threads_val = int(self.settings.settings.get("cpu_threads", "0"))
+            if threads_val > 0 and "-threads" not in command:
+                command = list(command) + ["-threads", str(threads_val)]
+        except ValueError:
+            pass
         self.parent.EncoderCommand.setText(" ".join(command))
         self.parent.updateVideoGUIText()
          
@@ -421,6 +427,11 @@ class Settings:
             "pytorch_version": "2.9.0",
             "pytorch_backend": "CUDA",
             "auto_hdr_mode": "True",
+            "resource_limiter_enabled": "True",
+            "cpu_limit_percent": "80",
+            "temp_limit_c": "80",
+            "ram_limit_gb": "5.5",
+            "cpu_threads": "4",
         }
         self.allowedSettings = {
             "precision": ("auto", "float32", "float16"),
@@ -467,14 +478,22 @@ class Settings:
             "pytorch_version": ("2.9.0", "2.8.0", "2.6.0"),
             "pytorch_backend": "ANY",
             "auto_hdr_mode": ("True", "False"),
+            "resource_limiter_enabled": ("True", "False"),
+            "cpu_limit_percent": "ANY",
+            "temp_limit_c": "ANY",
+            "ram_limit_gb": "ANY",
+            "cpu_threads": "ANY",
         }
         self.settings = self.defaultSettings.copy()
         if not os.path.isfile(self.settingsFile):
             self.writeDefaultSettings()
         self.readSettings()
-        # check if the settings file is corrupted
-        if len(self.defaultSettings) != len(self.settings):
-            self.writeDefaultSettings()
+        # Preserve existing settings and backfill any new keys
+        missing = [k for k in self.defaultSettings if k not in self.settings]
+        if missing:
+            for k in missing:
+                self.settings[k] = self.defaultSettings[k]
+            self.writeOutCurrentSettings()
         
     def readSettings(self):
         """

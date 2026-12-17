@@ -615,7 +615,7 @@ class DisplayCommandOutputPopup(QtWidgets.QDialog):
         self.horizontalLayout.addItem(spacerItem)
         self.pushButton = QtWidgets.QPushButton(parent=self.widget)
         self.pushButton.setObjectName("pushButton")
-        self.pushButton.setText("Cancel")
+        self.pushButton.setText("Отмена")
         self.pushButton.clicked.connect(self.closeEvent)
         self.horizontalLayout.addWidget(self.pushButton)
         self.gridLayout.addWidget(self.widget, 2, 0, 1, 1)
@@ -792,14 +792,14 @@ class IndependentQTPopup(QtWidgets.QDialog):
 
 def NetworkCheckPopup(hostname="https://raw.githubusercontent.com") -> bool:
     if not networkCheck(hostname=hostname):
-        RegularQTPopup("No Network Connection")
+        RegularQTPopup("Нет подключения к интернету")
         return False
     # return true if network connection
     return True
 
 def needs_network_else_exit():
     if not HAS_NETWORK_ON_STARTUP:
-        RegularQTPopup("Network is required for this action!\nPlease connect to a network.")
+        RegularQTPopup("Для этого действия требуется интернет!\nПодключитесь к сети.")
         os._exit(1)
 
 

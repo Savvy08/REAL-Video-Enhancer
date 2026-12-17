@@ -31,6 +31,7 @@ from ..constants import (
     CWD,
     PLATFORM,
 )
+from ..ResourceLimiter import RenderResourceController, build_render_env
 from ..Util import (
     log,
 )
@@ -175,6 +176,9 @@ class ProcessTab:
         self.parent.killRenderButton.clicked.connect(self.killRenderProcess)
 
     def killRenderProcess(self):
+        if hasattr(self, "resourceController") and self.resourceController:
+            self.resourceController.stop()
+            self.resourceController = None
         try:  # kills  render process if necessary
             self.userKilled = True
             self.renderProcess.terminate()
@@ -220,8 +224,8 @@ class ProcessTab:
     def questionToOverride(self):
         reply = QMessageBox.question(
             self.parent,
-            "",
-            "Output files in render queue already exist, do you want to overwrite?",
+            "Перезапись файлов",
+            "Некоторые выходные файлы уже существуют. Перезаписать их?",
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
             QMessageBox.StandardButton.No,  # type: ignore
         )
@@ -310,6 +314,7 @@ class ProcessTab:
                 "text": True,                 # return str instead of bytes
                 "encoding": "utf-8",          # decode using utf-8
                 "errors": "replace",
+                "env": build_render_env(self.settings.settings),
             }
 
             if PLATFORM == "win32":
@@ -321,6 +326,11 @@ class ProcessTab:
                 command,
                 **kwargs,
             )
+            self.resourceController = RenderResourceController(
+                pid=self.renderProcess.pid,
+                settings_obj=self.settings,
+            )
+            self.resourceController.start()
             textOutput = []
             for line in iter(self.renderProcess.stdout.readline, b""):
                 if self.renderProcess.poll() is not None:
@@ -354,6 +364,9 @@ class ProcessTab:
                 if "Time to complete render" in line:
                     break
             self.return_codes.append(self.renderProcess.wait())
+            if hasattr(self, "resourceController") and self.resourceController:
+                self.resourceController.stop()
+                self.resourceController = None
             for line in textOutput:
                 if len(line) > 2:
                     log(line)
@@ -377,7 +390,7 @@ class ProcessTab:
             log("All render processes completed successfully")
         else:
             log("Some render processes failed: Error code: " + str(self.return_codes))
-            RegularQTPopup("Rendering failed! Please check the logs tab!")
+            RegularQTPopup("Ошибка рендеринга! Проверьте вкладку «Логи».")
         # Have to swap the visibility of these here otherwise crash for some reason
         hide_layout_widgets(self.parent.onRenderButtonsContiainer)
         self.parent.startRenderButton.setEnabled(True)
@@ -389,8 +402,8 @@ class ProcessTab:
         self.parent.enableProcessPage()
         self.parent.startRenderButton.setVisible(True)
         self.parent.FPS.setText("FPS: ")
-        self.parent.ETA.setText("ETA: ")
-        self.parent.STATUS.setText("Status: ")
+        self.parent.ETA.setText("Осталось: ")
+        self.parent.STATUS.setText("Статус: ")
         self.parent.renderQueue.clear()
         if self.currentRenderOptions.isPreview:
             from PySide6.QtMultimedia import QMediaPlayer
@@ -492,17 +505,27 @@ class ProcessTab:
                 self.parent.FPS.setVisible(False)
             if self.eta != 0:
                 self.parent.ETA.setVisible(True)
-                self.parent.ETA.setText(f"ETA: {self.eta}")
+                self.parent.ETA.setText(f"Осталось: {self.eta}")
             else:
                 self.parent.ETA.setVisible(False)
-            status = "Paused" if self.isPaused else self.status
-            self.parent.STATUS.setText(f"Status: {status}")
+            status = "Пауза" if self.isPaused else self.status
+            if (
+                not self.isPaused
+                and hasattr(self, "resourceController")
+                and self.resourceController
+                and self.resourceController.status_note
+            ):
+                status = self.resourceController.status_note
+            self.parent.STATUS.setText(f"Статус: {status}")
         if not qimage.isNull():
-            label_width = self.parent.previewLabel.width()
-            label_height = self.parent.previewLabel.height()
+            label_width = max(1, self.parent.previewLabel.width() - 8)
+            label_height = max(1, self.parent.previewLabel.height() - 8)
 
             p = qimage.scaled(
-                label_width, label_height, Qt.AspectRatioMode.KeepAspectRatio
+                label_width,
+                label_height,
+                Qt.AspectRatioMode.KeepAspectRatio,
+                Qt.TransformationMode.SmoothTransformation,
             )  # type: ignore
             pixmap = QtGui.QPixmap.fromImage(p)
 

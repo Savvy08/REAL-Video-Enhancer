@@ -9,3 +9,14 @@ __pycache__/
 build
 dist
 venv
+
+# local macOS build artifacts
+build_python/
+venv/
+build/
+dist/
+*.spec
+icons/logo-macos.iconset/
+icons/logo-macos-1024.png
+log.txt
+settings.txt

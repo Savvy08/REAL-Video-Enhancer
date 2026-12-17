@@ -116,8 +116,8 @@ class DownloadTab:
     def uninstallApp(self):
         reply = QMessageBox.question(
             self.parent,
-            "",
-            "Are you sure you want to uninstall?",
+            "Удаление данных",
+            "Вы уверены, что хотите удалить все данные приложения?",
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
             QMessageBox.StandardButton.No,  # type: ignore
         )

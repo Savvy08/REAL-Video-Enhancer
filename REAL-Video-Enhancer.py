@@ -51,7 +51,8 @@ from src.ui.HomeTab import HomeTab
 from src.Backendhandler import BackendHandler
 from src.ModelHandler import totalModels
 from src.ui.AnimationHandler import AnimationHandler
-from src.ui.QTstyle import Palette
+from src.ui.QTstyle import Palette, styleSheet
+from src.ui.MacLayoutOverhaul import apply_macos_overhaul
 from src.ui.QTcustom import RegularQTPopup, NotificationOverlay, TextOutputPopup
 from src.ui.RenderQueue import RenderQueue, RenderOptions
 from src.VideoInfo import VideoLoader
@@ -174,8 +175,8 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         if not self.anyBackendsInstalled:
             reply = QMessageBox.question(
             self,
-            "",
-            "Do you want to use simple installation?\n(Recommended for most users)",
+            "Установка компонентов",
+            "Выполнить простую автоматическую установку?\n(Рекомендуется для большинства пользователей)",
             QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
             QMessageBox.StandardButton.No,  # type: ignore
             )
@@ -192,18 +193,18 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                 self.stackedWidget.setCurrentIndex(4)
                 self.homeBtn.setChecked(False)
                 self.downloadBtn.setChecked(True)
-                self.processBtn.setToolTip("Please install at least one backend to enable processing.")
+                self.processBtn.setToolTip("Установите хотя бы один бэкенд, чтобы включить обработку.")
                 self.processBtn.setToolTipDuration(0)
 
 
 
         
-        icon_path = ":/icons/icons/logo-v2.svg"
-        self.setWindowIcon(QIcon(icon_path))
-        QApplication.setWindowIcon(QIcon(icon_path))
+        if PLATFORM != "darwin":
+            icon_path = ":/icons/icons/logo-v2.svg"
+            self.setWindowIcon(QIcon(icon_path))
+            QApplication.setWindowIcon(QIcon(icon_path))
         self.setWindowTitle("REAL Video Enhancer")
-        self.setPalette(QApplication.style().standardPalette())
-        self.setMinimumSize(950, 600)
+        self.setMinimumSize(960, 620)
 
         self.aspect_ratio = self.width() / self.height()
 
@@ -211,25 +212,25 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         # set up tabs
         self.backendComboBox.addItems(self.backends)
         printOut = (
-            "System Information:\n"
-            + "OS: "
+            "Информация о системе:\n"
+            + "ОС: "
             + getOSInfo()
             + "\n"
-            + "CPU: "
+            + "Процессор: "
             + getCPUInfo()
             + "\n"
-            + "RAM: "
+            + "Память (ОЗУ): "
             + getRAMAmount()
             + "\n"
-            + "Available Disk Space: "
+            + "Свободно на диске: "
             + str(round(getAvailableDiskSpace(), 2))
-            + "GB"
+            + " ГБ"
             + "\n"
-            + "\nSoftware Information:\n"
-            + f"REAL Video Enhancer Version: {version}\n"
-            + f"Python Version: {Python().get_version()}\n"
-            + f"Utilizing local backend: {USE_LOCAL_BACKEND}\n"
-            + f"Working Directory: {CWD}\n"
+            + "\nИнформация о программе:\n"
+            + f"Версия REAL Video Enhancer: {version}\n"
+            + f"Версия Python: {Python().get_version()}\n"
+            + f"Локальный бэкенд: {USE_LOCAL_BACKEND}\n"
+            + f"Рабочая папка: {CWD}\n"
             + self.fullOutput
         )
         self.systemInfoText.setText(printOut)
@@ -267,12 +268,15 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         self.downloadTab.hideUninstallButtons()
         self.downloadTab.showUninstallButton(self.backends)
 
+        # Apply fresh macOS layout overhaul and Mac resources tab
+        apply_macos_overhaul(self)
+
         # Startup Animation
         self.animationHandler = AnimationHandler()
         self.animationHandler.fadeInAnimation(self)
 
         if not self.anyBackendsInstalled:
-            RegularQTPopup("Welcome to REAL Video Enhancer!\nPlease install at least one backend to get started.")
+            RegularQTPopup("Добро пожаловать в REAL Video Enhancer!\nУстановите хотя бы один бэкенд (например NCNN или PyTorch) для начала работы.")
 
         # these additions are not ready for stable rve just yet.
         #self.denoiseContainer.setVisible(False)
@@ -309,7 +313,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         FileHandler().removeFile(renderOptions.outputPath)
         renderOptions.endTime = self.endTimeSpinBox.value()
         if renderOptions.endTime <= renderOptions.startTime:
-            NotificationOverlay("End time must be greater than start time!", self, timeout=1500)
+            NotificationOverlay("Время окончания должно быть больше времени начала!", self, timeout=1500)
             return
 
 
@@ -500,11 +504,11 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         if not self.decompressCheckBox.isChecked():
             decompress = None
         if not self.isVideoLoaded:
-            NotificationOverlay("Video is not loaded!", self, timeout=1500)
+            NotificationOverlay("Видео не загружено!", self, timeout=1500)
             return 1
 
         if not interpolate and not upscale and not deblur and not denoise and not decompress:
-            NotificationOverlay("Please select at least one model!", self, timeout=1500)
+            NotificationOverlay("Выберите хотя бы одну модель обработки!", self, timeout=1500)
             return 1
 
         backend = self.backendComboBox.currentText()
@@ -671,7 +675,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
                 # check if file already exists in renderQueue
                 if any(item.outputPath == default_output_path for item in self.renderQueue.getQueue()):
-                    NotificationOverlay(f"Skipped (Already in queue): {default_output_path}", self, timeout=1500)
+                    NotificationOverlay(f"Пропущено (уже в очереди): {default_output_path}", self, timeout=1500)
                     continue
 
                 renderOptions = self.getCurrentRenderOptions(
@@ -691,7 +695,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
 
         for renderOptions in self.renderQueue.getQueue():
             if output_path == renderOptions.outputPath:
-                NotificationOverlay("Output file already in queue!", self, timeout=1500)
+                NotificationOverlay("Выходной файл уже в очереди!", self, timeout=1500)
                 return
 
         renderOptions = self.getCurrentRenderOptions()
@@ -699,7 +703,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             return
         # alert user that item has been added to queue
         NotificationOverlay(
-            f"{self.inputFileText.text()} Added to queue!", self, timeout=1500
+            f"Добавлено в очередь: {os.path.basename(self.inputFileText.text())}", self, timeout=1500
         )
         self.renderQueue.add(renderOptions)
 
@@ -707,8 +711,11 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         if not renderQueue:
             renderQueue = self.renderQueue
         if len(renderQueue.queue) == 0:
-            NotificationOverlay("Render queue is empty!", self, timeout=1500)
-            return
+            if self.isVideoLoaded:
+                self.addToRenderQueue()
+            if len(renderQueue.queue) == 0:
+                NotificationOverlay("Очередь рендера пуста! Сначала выберите видео и модель.", self, timeout=1500)
+                return
         self.startRenderButton.setEnabled(False)
         self.VideoPreview.setVisible(False)
         self.previewLabel.setVisible(True)
@@ -750,7 +757,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         if "{MULTIPLE_FILES}" in inputFile.strip().replace(" ", ""):
             return
         if inputFile == "":
-            NotificationOverlay("Please select a video file!", self, timeout=1500)
+            NotificationOverlay("Выберите видеофайл!", self, timeout=1500)
             return
         if multi_file:
             self.outputFileText.setEnabled(False)
@@ -761,9 +768,9 @@ class MainWindow(QMainWindow, Ui_MainWindow):
                 if videoHandler.isValidVideo():
                    self.batchVideos.append(video)
             if self.batchVideos == 0:
-                NotificationOverlay("No valid videos found in the selected folder!", self, timeout=1500)
+                NotificationOverlay("В выбранной папке не найдено подходящих видео!", self, timeout=1500)
                 return
-            NotificationOverlay("Loaded " + str(len(self.batchVideos)) + " videos.", self, timeout=1500)
+            NotificationOverlay("Загружено видео: " + str(len(self.batchVideos)), self, timeout=1500)
             self.inputFileText.setText(" { MULTIPLE_FILES } ")
             self.inputFileText.setEnabled(False)
             self.videoWidth = 0
@@ -785,7 +792,7 @@ class MainWindow(QMainWindow, Ui_MainWindow):
             if (
                 not videoHandler.isValidVideo()
             ):  # this handles case for invalid youtube link and invalid video file
-                NotificationOverlay("Not a valid input!", self, timeout=1500)
+                NotificationOverlay("Неподдерживаемый файл!", self, timeout=1500)
                 return
             videoHandler.getData()
             self.videoWidth = videoHandler.width
@@ -945,21 +952,10 @@ class MainWindow(QMainWindow, Ui_MainWindow):
         )
 
     def closeEvent(self, event):
-
-        reply = QMessageBox.question(
-            self,
-            "",
-            "Are you sure you want to exit?",
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No,  # type: ignore
-        )
-        if reply == QMessageBox.Yes:  # type: ignore
-            FileHandler.removeFolder(TEMP_DOWNLOAD_PATH)
-            if hasattr(self, "processTab"):
-                self.processTab.killRenderProcess()
-            event.accept()
-        else:
-            event.ignore()
+        FileHandler.removeFolder(TEMP_DOWNLOAD_PATH)
+        if hasattr(self, "processTab"):
+            self.processTab.killRenderProcess()
+        event.accept()
 
 
 
@@ -967,6 +963,7 @@ def main(file_to_open=None):
     app = QApplication(sys.argv)
     app.setStyle("Fusion")
     app.setPalette(Palette())
+    app.setStyleSheet(styleSheet())
 
     """if not "--unlock" in sys.argv:
         lock_file = QLockFile(LOCKFILE)
