@@ -1,3 +1,26 @@
+## Форк для macOS (русский интерфейс и контроль ресурсов)
+
+Доработанная версия для Apple Silicon. Ниже сохранен оригинальный README проекта.
+
+### Что добавлено и поправлено
+
+- Нормальный `.app` без окна терминала и ровная иконка в доке
+- Полный русский язык интерфейса
+- Переработанная темная тема: убраны лишние отступы и баги со списками
+- Вкладка **Ресурсы Mac**: лимит по % CPU, температуре чипа, ОЗУ, выбор количества ядер/потоков и быстрые пресеты (`Тихий`, `Баланс`, `Максимум`)
+- Живой монитор в сайдбаре: температура чипа, ОЗУ программы и нагрузка CPU
+- Убрано окно подтверждения при выходе
+- Кнопка **Старт** сама добавляет видео в очередь, если она пустая
+
+### Скриншоты
+
+<p align="center">
+  <img src="screenshots/macos-process.jpg" alt="Вкладка Обработка" width="49%" />
+  <img src="screenshots/macos-resources.jpg" alt="Вкладка Ресурсы Mac" width="49%" />
+</p>
+
+---
+
 # REAL Video Enhancer
 ![Visitors](https://api.visitorbadge.io/api/visitors?path=https%3A%2F%2Fgithub.com%2FTNTwise%2FREAL-Video-enhancer%2F&countColor=%23263759)
 [![pypresence](https://img.shields.io/badge/using-pypresence-00bb88.svg?style=for-the-badge&logo=discord&logoWidth=20)](https://github.com/qwertyquerty/pypresence)
