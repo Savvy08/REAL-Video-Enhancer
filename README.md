@@ -1,6 +1,10 @@
-## Форк для macOS (русский интерфейс и контроль ресурсов)
+<p align="center">
+  <a href="https://github.com/Savvy08/REAL-Video-Enhancer/releases/download/v2.4.1-macos/REAL-Video-Enhancer-2.4.1-macOS-arm64.zip"><img src="https://img.shields.io/badge/%D0%A1%D0%BA%D0%B0%D1%87%D0%B0%D1%82%D1%8C%20%D0%B4%D0%BB%D1%8F%20macOS%20(arm64)-000000?style=flat&logo=apple&logoColor=white" alt="Скачать для macOS (arm64)" height="28" /></a>
+  <br />
+  <sub>v2.4.1-macos · 33.2 МБ</sub>
+</p>
 
-<a href="https://github.com/Savvy08/REAL-Video-Enhancer/releases/download/v2.4.1-macos/REAL-Video-Enhancer-2.4.1-macOS-arm64.zip"><img src="https://img.shields.io/badge/%D0%A1%D0%BA%D0%B0%D1%87%D0%B0%D1%82%D1%8C%20%D0%B4%D0%BB%D1%8F%20macOS%20(arm64)-000000?style=flat&logo=apple&logoColor=white" alt="Скачать для macOS (arm64)" height="24" /></a> &nbsp;<sub>v2.4.1-macos · 33.2 МБ · ниже оригинальный README</sub>
+## Форк для macOS (русский интерфейс и контроль ресурсов)
 
 - Нормальный `.app` без окна терминала и ровная иконка в доке
 - Русский язык интерфейса и переработанная темная тема без лишних отступов и багов со списками
@@ -9,8 +13,8 @@
 - Убрано окно подтверждения при выходе, кнопка **Старт** сама добавляет видео в очередь
 
 <p align="center">
-  <img src="screenshots/macos-process.jpg" alt="Вкладка Обработка" width="49%" />
-  <img src="screenshots/macos-resources.jpg" alt="Вкладка Ресурсы Mac" width="49%" />
+  <img src="screenshots/macos-process-framed.jpg" alt="Вкладка Обработка" width="49%" />
+  <img src="screenshots/macos-resources-framed.jpg" alt="Вкладка Ресурсы Mac" width="49%" />
 </p>
 
 ---
