@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://github.com/Savvy08/REAL-Video-Enhancer/releases/download/v2.4.1-macos/REAL-Video-Enhancer-2.4.1-macOS-arm64.zip"><img src="https://img.shields.io/badge/%D0%A1%D0%BA%D0%B0%D1%87%D0%B0%D1%82%D1%8C%20%D0%B4%D0%BB%D1%8F%20macOS%20(arm64)-000000?style=flat&logo=apple&logoColor=white" alt="Скачать для macOS (arm64)" height="28" /></a>
+  <a href="https://github.com/Savvy08/REAL-Video-Enhancer/releases/download/v2.4.1-macos/REAL-Video-Enhancer-2.4.1-macOS-arm64.zip"><img src="https://img.shields.io/badge/%D0%A1%D0%BA%D0%B0%D1%87%D0%B0%D1%82%D1%8C%20%D0%B4%D0%BB%D1%8F%20macOS%20(arm64)-0A84FF?style=for-the-badge&logo=apple&logoColor=white" alt="Скачать для macOS (arm64)" height="46" /></a>
   <br />
   <sub>v2.4.1-macos · 33.2 МБ</sub>
 </p>
